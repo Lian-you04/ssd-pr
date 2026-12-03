@@ -9,16 +9,17 @@ SecureShop is a full-stack e-commerce platform designed with security as a first
 
 ## 👥 Team & Work Division
 
-To avoid waiting on each other and prevent file conflicts, the 11 project steps are split across 4 members. Each member works in their own folders and handles their own steps.
+To avoid waiting on each other and prevent file conflicts, the 11 project steps are split across 4 members. Each member works in their own folders and handles their own steps. For the full file-by-file and function-by-function guide, see [docs/TEAM_IMPLEMENTATION_GUIDE.md](docs/TEAM_IMPLEMENTATION_GUIDE.md).
 
-| Member | Assigned Steps | Owned Folders & Tasks | PR Review Pair |
-|--------|---------------|-----------------------|----------------|
-| **Member 1** | Steps 3, 4, 5 | **Backend & Database:** Set up `.env`, PostgreSQL, Prisma migrate & seed (`backend/prisma/`), auth controller (`register`, `login`, `logout`, `refreshToken`, 5-attempt lockout), and all business controllers (`product`, `cart`, `order`, `admin`) | Reviews 2 PRs from **Member 4** |
-| **Member 2** | Steps 2, 11 (Report) | **Security Docs & Final Report:** Complete Deliverables 1–3 (`docs/deliverables/project-proposal.md`, `docs/security-requirements/`, `docs/threat-model/` with DFD, `docs/architecture/`) and compile the final 15–25 page Assurance Report | Reviews 2 PRs from **Member 3** |
-| **Member 3** | Steps 6, 7, 9 (SAST/DAST) | **Frontend, Tests & Security Scans:** Build `frontend/` pages (`public/index.html`, Login, Register, Products, Cart, Orders, Admin, route guards), write unit & negative security tests (`backend/tests/`), run ESLint Security & OWASP ZAP, and document at least 1 vulnerability fix (`docs/testing/`, `docs/remediation/`) | Reviews 2 PRs from **Member 2** |
-| **Member 4** | Steps 1, 9 (Secret Scan), 10, 11 (Slides) | **DevSecOps, Supply-Chain & Presentation:** Commit `package-lock.json` files, add Gitleaks secret scanning and critical-failure gates to `.github/workflows/ci.yml`, generate CycloneDX SBOM (`security/sbom/`), document `npm audit` decisions (`docs/supply-chain/`), and prepare the 15–20 min presentation slides | Reviews 2 PRs from **Member 1** |
+| Member             | Assigned Steps                            | Owned Folders & Tasks                                                                                                                                                                                                                                                                                                                         | PR Review Pair                        |
+| ------------------ | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| **Member 1** | Steps 3, 4, 5                             | **Backend & Database:** Set up `.env`, PostgreSQL, Prisma migrate & seed (`backend/prisma/`), auth controller (`register`, `login`, `logout`, `refreshToken`, 5-attempt lockout), and all business controllers (`product`, `cart`, `order`, `admin`)                                                                | Reviews 2 PRs from **Member 4** |
+| **Member 2** | Steps 2, 11 (Report)                      | **Security Docs & Final Report:** Complete Deliverables 1–3 (`docs/deliverables/project-proposal.md`, `docs/security-requirements/`, `docs/threat-model/` with DFD, `docs/architecture/`) and compile the final 15–25 page Assurance Report                                                                                   | Reviews 2 PRs from **Member 3** |
+| **Member 3** | Steps 6, 7, 9 (SAST/DAST)                 | **Frontend, Tests & Security Scans:** Build `frontend/` pages (`public/index.html`, Login, Register, Products, Cart, Orders, Admin, route guards), write unit & negative security tests (`backend/tests/`), run ESLint Security & OWASP ZAP, and document at least 1 vulnerability fix (`docs/testing/`, `docs/remediation/`) | Reviews 2 PRs from **Member 2** |
+| **Member 4** | Steps 1, 9 (Secret Scan), 10, 11 (Slides) | **DevSecOps, Supply-Chain & Presentation:** Commit `package-lock.json` files, add Gitleaks secret scanning and critical-failure gates to `.github/workflows/ci.yml`, generate CycloneDX SBOM (`security/sbom/`), document `npm audit` decisions (`docs/supply-chain/`), and prepare the 15–20 min presentation slides        | Reviews 2 PRs from **Member 1** |
 
 ### 🤝 How We Work Together
+
 - **No waiting:** Member 1 (backend/DB), Member 2 (docs), Member 3 (frontend/tests using existing API contracts), and Member 4 (CI/CD & SBOM) can all start right away.
 - **Branch & PR rule:** Everyone develops on their own branch, pushes with their own GitHub account, and opens a Pull Request.
 - **Code reviews (Step 8):** Every member completes 2 security-focused PR reviews using the fixed pairs above.
@@ -26,16 +27,16 @@ To avoid waiting on each other and prevent file conflicts, the 11 project steps 
 
 ## 🏗️ Tech Stack
 
-| Layer | Technology |
-|-------|-----------|
-| **Frontend** | React 18, React Router, Axios |
-| **Backend** | Node.js, Express.js |
-| **Database** | PostgreSQL |
-| **Auth** | JWT + bcrypt, HTTP-only cookies |
-| **ORM** | Prisma |
-| **Testing** | Jest, Supertest, OWASP ZAP, ESLint Security |
-| **CI/CD** | GitHub Actions |
-| **SBOM** | CycloneDX |
+| Layer              | Technology                                  |
+| ------------------ | ------------------------------------------- |
+| **Frontend** | React 18, React Router, Axios               |
+| **Backend**  | Node.js, Express.js                         |
+| **Database** | PostgreSQL                                  |
+| **Auth**     | JWT + bcrypt, HTTP-only cookies             |
+| **ORM**      | Prisma                                      |
+| **Testing**  | Jest, Supertest, OWASP ZAP, ESLint Security |
+| **CI/CD**    | GitHub Actions                              |
+| **SBOM**     | CycloneDX                                   |
 
 ## 🔐 User Roles
 
@@ -95,11 +96,13 @@ ssd-pr/
 ## 🚀 Getting Started
 
 ### Prerequisites
+
 - Node.js ≥ 18
 - PostgreSQL ≥ 14
 - npm or yarn
 
 ### Installation
+
 ```bash
 # Clone the repository
 git clone <repo-url>
