@@ -9,16 +9,16 @@
 
 | Member | Branches to Create (at least 2 PRs) | PR Review Partner |
 |--------|-------------------------------------|-------------------|
-| **Member 1** | `feat/db-and-auth`, `feat/business-controllers` | Reviews & approves 2 PRs from **Member 4** |
-| **Member 2** | `docs/security-design`, `docs/final-assurance-report` | Reviews & approves 2 PRs from **Member 3** |
-| **Member 3** | `feat/frontend-ui`, `test/security-and-remediation` | Reviews & approves 2 PRs from **Member 2** |
-| **Member 4** | `chore/lockfiles-and-ci`, `sec/sbom-sca-and-slides` | Reviews & approves 2 PRs from **Member 1** |
+| **Seyfi** (Member 1) | `feat/db-and-auth`, `feat/business-controllers` | Reviews & approves 2 PRs from **Dahir** |
+| **Abel** (Member 2) | `docs/security-design`, `docs/final-assurance-report` | Reviews & approves 2 PRs from **Yusuf** |
+| **Yusuf** (Member 3) | `feat/frontend-ui`, `test/security-and-remediation` | Reviews & approves 2 PRs from **Abel** |
+| **Dahir** (Member 4) | `chore/lockfiles-and-ci`, `sec/sbom-sca-and-slides` | Reviews & approves 2 PRs from **Seyfi** |
 
 ---
 
-# 1. MEMBER 1 — Backend & Database (Steps 3, 4, 5)
+# 1. SEYFI (Member 1) — Backend & Database (Steps 3, 4, 5)
 
-Member 1 owns the database setup, missing input validation schemas, and all API functions inside the 5 backend controller files.
+Seyfi owns the database setup, missing input validation schemas, and all API functions inside the 5 backend controller files.
 
 ## Step 3: Local Environment, PostgreSQL Migration & Seed Data
 
@@ -105,15 +105,15 @@ Member 1 owns the database setup, missing input validation schemas, and all API 
 
 ---
 
-# 2. MEMBER 2 — Security Documentation & Final Written Report (Steps 2, 11-Report)
+# 2. ABEL (Member 2) — Security Documentation & Final Written Report (Steps 2, 11-Report)
 
-Member 2 completes all security design documents and compiles the final written report without waiting on code changes.
+Abel completes all security design documents and compiles the final written report without waiting on code changes.
 
 ## Step 2: Security Requirements, Threat Model & Architecture Docs
 
 ### Files & Sections to Write
 1. **`[EDIT]` [`docs/deliverables/project-proposal.md`](./deliverables/project-proposal.md)**
-   - Fills real student names into the `Member 1–4` table and aligns responsibilities with the 4-member split.
+   - Updates the team table with real member names (**Seyfi**, **Abel**, **Yusuf**, **Dahir**) and aligns responsibilities with the 4-member split.
 2. **`[EDIT]` [`docs/security-requirements/security-requirements.md`](./security-requirements/security-requirements.md)**
    - **Section 4 (Security Requirements):** updates `Status` and acceptance criteria for `SR-01`..`SR-12`.
    - **Section 5 (Abuse / Misuse Cases):** expands `AC-01`..`AC-05` with attacker profile, preconditions, step-by-step attack flow, and mitigating controls.
@@ -139,15 +139,15 @@ Member 2 completes all security design documents and compiles the final written 
    - **Section 2 — Security Requirements & Traceability:** summary of `SR-01..12` and full traceability matrix.
    - **Section 3 — Threat Model & Secure Architecture:** DFD, STRIDE summary, Defense-in-Depth layers.
    - **Section 4 — Secure Implementation Evidence:** auth, RBAC, IDOR prevention, Joi validation, sanitized errors, and audit logging.
-   - **Section 5 — Security Testing & Remediation Summary:** integrates unit/negative test results and SAST/DAST remediation evidence from Member 3.
-   - **Section 6 — Supply-Chain (SBOM/SCA) & CI/CD Security:** integrates SBOM, `npm audit`, and Gitleaks pipeline evidence from Member 4.
+   - **Section 5 — Security Testing & Remediation Summary:** integrates unit/negative test results and SAST/DAST remediation evidence from **Yusuf**.
+   - **Section 6 — Supply-Chain (SBOM/SCA) & CI/CD Security:** integrates SBOM, `npm audit`, and Gitleaks pipeline evidence from **Dahir**.
    - **Section 7 — Residual Risks & Conclusion:** remaining limitations (distributed DoS, CSRF/SameSite considerations) and future work.
 
 ---
 
-# 3. MEMBER 3 — Frontend, Security Tests & SAST/DAST Remediation (Steps 6, 7, 9-SAST/DAST)
+# 3. YUSUF (Member 3) — Frontend, Security Tests & SAST/DAST Remediation (Steps 6, 7, 9-SAST/DAST)
 
-Member 3 builds the React user interface, writes Jest unit and negative security tests, runs SAST/DAST scans, and documents at least 1 real vulnerability fix.
+Yusuf builds the React user interface, writes Jest unit and negative security tests, runs SAST/DAST scans, and documents at least 1 real vulnerability fix.
 
 ## Step 6: Frontend Pages, Components & Route Guards
 
@@ -231,9 +231,9 @@ Member 3 builds the React user interface, writes Jest unit and negative security
 
 ---
 
-# 4. MEMBER 4 — DevSecOps, SBOM/SCA & Presentation (Steps 1, 9-SecretScan, 10, 11-Slides)
+# 4. DAHIR (Member 4) — DevSecOps, SBOM/SCA & Presentation (Steps 1, 9-SecretScan, 10, 11-Slides)
 
-Member 4 owns dependency lockfiles, GitHub Actions security pipeline hardening, secret scanning, SBOM/SCA generation, and the final presentation slides.
+Dahir owns dependency lockfiles, GitHub Actions security pipeline hardening, secret scanning, SBOM/SCA generation, and the final presentation slides.
 
 ## Step 1: Dependency Lockfiles
 
@@ -272,7 +272,7 @@ Member 4 owns dependency lockfiles, GitHub Actions security pipeline hardening, 
 
 ### Files & Slide Breakdown
 1. **`[NEW]` `docs/deliverables/SecureShop_Presentation.pptx`** *(plus `.pdf` export — 15–20 min presentation, ~14–16 slides)*
-   - **Slides 1–3 (Presented by Member 2):** project scope, critical assets, security requirements (`SR-01..12`), and STRIDE threat model / DFD.
-   - **Slides 4–7 (Presented by Member 1):** secure architecture, Prisma schema, JWT + HTTP-only cookie + 5-attempt lockout, RBAC & IDOR/price-tampering defenses (+ live app/API demo).
-   - **Slides 8–11 (Presented by Member 3):** protected React routes, unit & negative security tests, SAST/DAST scan findings, and before/after remediation proof.
-   - **Slides 12–15 (Presented by Member 4):** hardened GitHub Actions pipeline & fail gates, Gitleaks secret scan, CycloneDX SBOM, SCA risk decisions, and residual risks.
+   - **Slides 1–3 (Presented by Abel):** project scope, critical assets, security requirements (`SR-01..12`), and STRIDE threat model / DFD.
+   - **Slides 4–7 (Presented by Seyfi):** secure architecture, Prisma schema, JWT + HTTP-only cookie + 5-attempt lockout, RBAC & IDOR/price-tampering defenses (+ live app/API demo).
+   - **Slides 8–11 (Presented by Yusuf):** protected React routes, unit & negative security tests, SAST/DAST scan findings, and before/after remediation proof.
+   - **Slides 12–15 (Presented by Dahir):** hardened GitHub Actions pipeline & fail gates, Gitleaks secret scan, CycloneDX SBOM, SCA risk decisions, and residual risks.
