@@ -56,12 +56,12 @@ ssd-pr/
 │   │   ├── routes/             # API route definitions
 │   │   ├── services/           # Business logic layer
 │   │   ├── utils/              # Helpers, logger, crypto
-│   │   └── validators/         # Input validation schemas
+│   │   └── validators/         # Joi allowlist schemas (auth, product, cart, order, admin)
 │   ├── tests/
-│   │   ├── unit/               # Unit tests
-│   │   ├── integration/        # Integration tests
-│   │   └── security/           # Security-specific tests
-│   ├── prisma/                 # Prisma schema & migrations
+│   │   ├── unit/               # Unit tests (auth, lockout, cookies)
+│   │   ├── integration/        # Integration tests (health, API)
+│   │   └── security/           # Negative security tests (RBAC, IDOR, SQLi, XSS)
+│   ├── prisma/                 # Prisma schema, migrations & seed.js
 │   ├── package.json
 │   └── .env.example
 ├── frontend/                   # React SPA
@@ -74,14 +74,17 @@ ssd-pr/
 │   │   └── context/            # React context (auth, cart)
 │   ├── public/
 │   └── package.json
-├── docs/                       # Security documentation (all deliverables)
-│   ├── security-requirements/  # Deliverable 2
-│   ├── threat-model/           # Deliverable 3
-│   ├── architecture/           # Architecture diagrams & decisions
-│   ├── testing/                # Deliverable 5 — test plans & results
-│   ├── supply-chain/           # Deliverable 6 — SBOM, SCA
-│   ├── remediation/            # Vulnerability fix records
-│   └── deliverables/           # Final report & presentation
+├── docs/                       # Security documentation & guides
+│   ├── TEAM_IMPLEMENTATION_GUIDE.md  # Step-by-step file & function ownership guide
+│   ├── SecureShop-Project-Guide-EN.pdf # Technical roadmap & chronological guide
+│   ├── SecureShop_Status_Report.pdf  # Interim progress report
+│   ├── security-requirements/  # Deliverable 2 (Abel)
+│   ├── threat-model/           # Deliverable 3 (Abel)
+│   ├── architecture/           # Architecture diagrams & decisions (Abel)
+│   ├── testing/                # Deliverable 5 — test plans & results (Yusuf)
+│   ├── supply-chain/           # Deliverable 6 — SBOM, SCA (Dahir)
+│   ├── remediation/            # Vulnerability fix records (Yusuf)
+│   └── deliverables/           # Proposal, final report (Abel) & slides (Dahir)
 ├── security/                   # Security tool configurations
 │   ├── sast/                   # Static analysis configs
 │   ├── dast/                   # Dynamic analysis configs
@@ -118,8 +121,8 @@ cd ../frontend && npm install
 cp backend/.env.example backend/.env
 # Edit .env with your database credentials
 
-# Run database migrations
-cd backend && npx prisma migrate dev
+# Run database migrations & seed initial data
+cd backend && npx prisma migrate dev && npm run prisma:seed
 
 # Start development servers
 # Terminal 1: Backend
@@ -129,16 +132,16 @@ cd backend && npm run dev
 cd frontend && npm start
 ```
 
-## 📋 Deliverables
+## 📋 Deliverables & Owners
 
-1. **Project Proposal** — Scope, team, schedule
-2. **Security Requirements Specification** — 10+ testable requirements
-3. **Threat Model & Secure Design Review** — DFD, STRIDE, threat register
-4. **Secure Implementation** — Working app with security controls
-5. **Security Testing Portfolio** — SAST, DAST, manual tests, findings
-6. **Supply-Chain & CI/CD Evidence** — SBOM, SCA, pipeline security
-7. **Final Security Assurance Report** — 15–25 pages
-8. **Final Demonstration & Oral Defense** — 15–20 min presentation
+1. **Project Proposal** — Scope, team, schedule (**Abel**)
+2. **Security Requirements Specification** — 12 testable requirements & traceability matrix (**Abel**)
+3. **Threat Model & Secure Design Review** — DFD, STRIDE, risk assessment (**Abel**)
+4. **Secure Implementation** — Backend API & DB (**Seyfi**), React SPA & route guards (**Yusuf**)
+5. **Security Testing Portfolio** — Unit/negative tests, SAST, DAST, remediation proof (**Yusuf**)
+6. **Supply-Chain & CI/CD Evidence** — Lockfiles, Gitleaks, CycloneDX SBOM, SCA, fail gates (**Dahir**)
+7. **Final Security Assurance Report** — 15–25 page comprehensive report (**Abel**)
+8. **Final Demonstration & Oral Defense** — 15–20 min slides (**Dahir** coordinates; all 4 members present their own steps)
 
 ## 📄 License
 

@@ -7,12 +7,12 @@
 
 ## 2. Team Members & Responsibilities
 
-| Member | Primary Role | Responsibilities |
-|--------|-------------|-----------------|
-| Member 1 | Project Coordinator & Secure-Development Lead | Backend auth/authz, session management, secure implementation, architecture decisions |
-| Member 2 | Security-Requirements Analyst & Threat-Modelling Lead | Security requirements spec, threat model, abuse cases, risk assessment, design review |
-| Member 3 | Security-Testing Lead & Frontend Lead | Frontend UI, security testing (SAST/DAST), test portfolio, findings management |
-| Member 4 | DevSecOps & Supply-Chain Lead | CI/CD pipeline, SBOM, SCA, deployment, secrets management, documentation |
+| Member | Primary Role | Assigned Steps & Responsibilities | PR Review Partner |
+|--------|-------------|-----------------------------------|-------------------|
+| **Seyfi** (Member 1) | Backend & Database Lead | **Steps 3, 4, 5:** `.env`, PostgreSQL + Prisma migrations & `seed.js`, `auth.controller.js` (bcrypt, HTTP-only JWT cookies, 5-attempt lockout), missing Joi validators (`cart`, `order`, `admin`), and all business controllers (`product`, `cart`, `order`, `admin` with RBAC/IDOR checks) | Reviews 2 PRs from **Dahir** |
+| **Abel** (Member 2) | Security Documentation & Assurance Lead | **Steps 2, 11 (Report):** Complete Deliverables 1–3 (`project-proposal.md`, `security-requirements.md` traceability matrix, `threat-model.md` DFD & risk matrix, `architecture.md` C4 diagrams) and compile the 15–25 page Final Security Assurance Report | Reviews 2 PRs from **Yusuf** |
+| **Yusuf** (Member 3) | Frontend & Security-Testing Lead | **Steps 6, 7, 9 (SAST/DAST):** Build React SPA (`public/index.html`, 10 pages, `CartContext`, `ProtectedRoute`, `AdminRoute`), implement unit & negative security tests (`auth.test.js`, `authorization.test.js`), run ESLint Security & OWASP ZAP, and document remediation evidence (`validate.js` fix) | Reviews 2 PRs from **Abel** |
+| **Dahir** (Member 4) | DevSecOps & Supply-Chain Lead | **Steps 1, 9 (Secret Scan), 10, 11 (Slides):** Commit `package-lock.json` lockfiles, harden `.github/workflows/ci.yml` (`npm ci`, Gitleaks secret scan, critical fail gates), generate CycloneDX SBOMs, document `npm audit` SCA risk decisions, and prepare the 15–20 min presentation slides | Reviews 2 PRs from **Seyfi** |
 
 ## 3. Problem Statement
 Build a secure e-commerce platform that demonstrates security engineering across the entire software development lifecycle. The platform allows customers to browse and purchase products while administrators manage the product catalog and orders.
@@ -51,15 +51,15 @@ User credentials, personal data, order data, session tokens, admin privileges, p
 - Secret management in CI/CD
 - Secure error handling and logging
 
-## 9. Planned Deliverables
-1. Project Proposal
-2. Security Requirements Specification
-3. Threat Model & Secure Design Review
-4. Secure Implementation
-5. Security Testing Portfolio
-6. Supply-Chain & CI/CD Evidence
-7. Final Security Assurance Report
-8. Final Demonstration & Oral Defense
+## 9. Planned Deliverables & Owners
+1. Project Proposal (**Abel**)
+2. Security Requirements Specification (**Abel**)
+3. Threat Model & Secure Design Review (**Abel**)
+4. Secure Implementation (**Seyfi** — Backend & DB; **Yusuf** — Frontend)
+5. Security Testing Portfolio (**Yusuf**)
+6. Supply-Chain & CI/CD Evidence (**Dahir**)
+7. Final Security Assurance Report (**Abel**)
+8. Final Demonstration & Oral Defense (**Dahir** — Slides; all members present their assigned steps)
 
 ## 10. Project Schedule
 

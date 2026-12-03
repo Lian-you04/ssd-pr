@@ -6,14 +6,14 @@
 
 | Test Type | Tool | Target | Responsible |
 |-----------|------|--------|-------------|
-| Security Unit Tests | Jest + Supertest | Backend API | Member 3 |
-| Negative Auth Tests | Jest + Supertest | Auth & authz endpoints | Member 3 |
-| SAST | ESLint Security + Semgrep | Source code | Member 3 |
-| DAST | OWASP ZAP | Running application | Member 3 |
-| SCA | npm audit + OWASP Dep-Check | Dependencies | Member 4 |
-| Secret Scanning | Gitleaks | Git history | Member 4 |
-| Manual Code Review | Peer review | Security-critical code | All |
-| Fuzzing | Jest property-based | Input validation | Member 3 |
+| Security Unit Tests | Jest + Supertest | Backend API | Yusuf |
+| Negative Auth Tests | Jest + Supertest | Auth & authz endpoints | Yusuf |
+| SAST | ESLint Security + Semgrep | Source code | Yusuf |
+| DAST | OWASP ZAP | Running application | Yusuf |
+| SCA | npm audit + OWASP Dep-Check | Dependencies | Dahir |
+| Secret Scanning | Gitleaks | Git history | Dahir |
+| Manual Code Review | Peer review (2 PRs each) | Security-critical code | Fixed Pairs (Seyfi↔Dahir, Abel↔Yusuf) |
+| Fuzzing | Jest property-based | Input validation | Yusuf |
 
 ## 2. Manual Test Cases
 
