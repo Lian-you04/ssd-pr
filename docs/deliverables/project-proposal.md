@@ -15,51 +15,51 @@
 | **Dahir** (Member 4) | DevSecOps & Supply-Chain Lead | **Steps 1, 9 (Secret Scan), 10, 11 (Slides):** Commit `package-lock.json` lockfiles, harden `.github/workflows/ci.yml` (`npm ci`, Gitleaks secret scan, critical fail gates), generate CycloneDX SBOMs, document `npm audit` SCA risk decisions, and prepare the 15–20 min presentation slides | Reviews 2 PRs from **Seyfi** |
 
 ## 3. Problem Statement
-Build a secure e-commerce platform that demonstrates security engineering across the entire software development lifecycle. The platform allows customers to browse and purchase products while administrators manage the product catalog and orders.
+Build a secure e-commerce platform that demonstrates security engineering across the entire software development lifecycle. The platform allows customers to browse products while administrators manage the product catalog and orders.
 
 ## 4. Target Users
-- **Customers**: General users who register, browse products, and place orders
-- **Administrators**: Staff members who manage products, orders, and user accounts
+- **Customers**: General users who register, browse products, and place orders.
+- **Administrators**: Staff members who manage products, orders, and user accounts.
 
 ## 5. Application Scope
-- User registration and authentication (JWT, bcrypt)
-- Product catalog management (CRUD — admin only)
-- Shopping cart management
-- Order placement and tracking
-- Admin dashboard with order/user management
-- Security logging and audit trail
+- User registration and authentication (JWT, bcrypt).
+- Product catalog management (CRUD — admin only).
+- Shopping cart management.
+- Order placement and tracking.
+- Admin dashboard with order/user management.
+- Security logging and audit trail.
 
 ## 6. Principal Assets
-User credentials, personal data, order data, session tokens, admin privileges, product catalog, audit logs
+User credentials, personal data, order data, session tokens, admin privileges, product catalog, and audit logs.
 
 ## 7. Technology Stack
-- **Frontend**: React 18, React Router, Axios
-- **Backend**: Node.js, Express.js
-- **Database**: PostgreSQL with Prisma ORM
-- **Authentication**: JWT + bcrypt, HTTP-only cookies
-- **Security Testing**: Jest, OWASP ZAP, ESLint Security, Gitleaks
-- **CI/CD**: GitHub Actions
+- **Frontend**: React 18, React Router, Axios.
+- **Backend**: Node.js, Express.js.
+- **Database**: PostgreSQL with Prisma ORM.
+- **Authentication**: JWT + bcrypt, HTTP-only cookies.
+- **Security Testing**: Jest, OWASP ZAP, ESLint Security, Gitleaks.
+- **CI/CD**: GitHub Actions.
 - **SBOM**: CycloneDX
 
 ## 8. Preliminary Security Concerns
-- Credential storage and password policy
-- Session management and token security
-- Input validation and injection prevention
-- Authorization enforcement (RBAC)
-- Rate limiting and DoS prevention
-- Supply-chain security (dependency management)
-- Secret management in CI/CD
-- Secure error handling and logging
+- Credential storage and password policy.
+- Session management and token security.
+- Input validation and injection prevention.
+- Authorization enforcement (RBAC).
+- Rate limiting and DoS prevention.
+- Supply-chain security (dependency management).
+- Secret management in CI/CD.
+- Secure error handling and logging.
 
 ## 9. Planned Deliverables & Owners
-1. Project Proposal (**Abel**)
-2. Security Requirements Specification (**Abel**)
-3. Threat Model & Secure Design Review (**Abel**)
-4. Secure Implementation (**Seyfi** — Backend & DB; **Yusuf** — Frontend)
-5. Security Testing Portfolio (**Yusuf**)
-6. Supply-Chain & CI/CD Evidence (**Dahir**)
-7. Final Security Assurance Report (**Abel**)
-8. Final Demonstration & Oral Defense (**Dahir** — Slides; all members present their assigned steps)
+1. Project Proposal (**Abel**).
+2. Security Requirements Specification (**Abel**).
+3. Threat Model & Secure Design Review (**Abel**).
+4. Secure Implementation (**Seyfi** — Backend & DB; **Yusuf** — Frontend).
+5. Security Testing Portfolio (**Yusuf**).
+6. Supply-Chain & CI/CD Evidence (**Dahir**).
+7. Final Security Assurance Report (**Abel**).
+8. Final Demonstration & Oral Defense (**Dahir** — Slides; all members present their assigned steps).
 
 ## 10. Project Schedule
 
