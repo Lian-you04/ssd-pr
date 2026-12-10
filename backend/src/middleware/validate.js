@@ -1,15 +1,36 @@
-// ============================================
-// Input Validation Middleware
-// ============================================
-const Joi = require('joi');
+function getRequestTarget(req, property) {
+  switch (property) {
+    case 'body':
+      return req.body;
+    case 'params':
+      return req.params;
+    case 'query':
+      return req.query;
+    default:
+      throw new Error('Unsupported validation target.');
+  }
+}
 
-/**
- * Generic validation middleware factory.
- * Usage: validate(schema, 'body') or validate(schema, 'params')
- */
+function setRequestTarget(req, property, value) {
+  switch (property) {
+    case 'body':
+      req.body = value;
+      return;
+    case 'params':
+      req.params = value;
+      return;
+    case 'query':
+      req.query = value;
+      return;
+    default:
+      throw new Error('Unsupported validation target.');
+  }
+}
+
 function validate(schema, property = 'body') {
   return (req, res, next) => {
-    const { error, value } = schema.validate(req[property], {
+    const target = getRequestTarget(req, property);
+    const { error, value } = schema.validate(target, {
       abortEarly: false,
       stripUnknown: true,
     });
@@ -22,7 +43,7 @@ function validate(schema, property = 'body') {
       });
     }
 
-    req[property] = value; // Use sanitized/validated values
+    setRequestTarget(req, property, value);
     next();
   };
 }
