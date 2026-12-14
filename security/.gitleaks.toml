@@ -1,0 +1,22 @@
+title = "SecureShop Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known non-secret values: dummy JWT secrets used only by Jest tests, .env.example placeholders, generated lockfiles, SBOM and scan reports"
+regexTarget = "match"
+regexes = [
+  '''unit-test-jwt-secret-key''',
+  '''security-test-jwt-secret-key''',
+  '''wrong-secret-key''',
+  '''CHANGE_ME(_TO_A_STRONG_RANDOM_SECRET)?''',
+  '''postgresql://user:password@localhost:5432/secureshop''',
+]
+paths = [
+  '''(^|/)package-lock\.json$''',
+  '''^security/sbom/.*\.json$''',
+  '''^security/sca/reports/.*\.json$''',
+  '''^security/sast/reports/.*\.json$''',
+  '''(^|/)\.env\.example$''',
+]
