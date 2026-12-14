@@ -38,7 +38,6 @@ coverage/
 # Security tool reports (keep configs, not raw output)
 security/sast/reports/
 security/dast/reports/
-security/sca/reports/
 
 # Prisma
 backend/prisma/*.db
