@@ -37,18 +37,12 @@
         "@jest/transform",
         "glob"
       ],
-      "effects": [
-        "@jest/core"
-      ],
+      "effects": [],
       "range": "*",
       "nodes": [
         "node_modules/@jest/reporters"
       ],
-      "fixAvailable": {
-        "name": "react-scripts",
-        "version": "0.0.0",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "@jest/test-sequencer": {
       "name": "@jest/test-sequencer",
@@ -179,9 +173,7 @@
         "@typescript-eslint/utils",
         "eslint"
       ],
-      "effects": [
-        "eslint-config-react-app"
-      ],
+      "effects": [],
       "range": "4.33.1-alpha.0 - 8.0.0-alpha.62",
       "nodes": [
         "node_modules/@typescript-eslint/eslint-plugin"
@@ -210,7 +202,9 @@
       "via": [
         "eslint"
       ],
-      "effects": [],
+      "effects": [
+        "eslint-config-react-app"
+      ],
       "range": "4.33.1-alpha.0 - 8.0.0-alpha.62",
       "nodes": [
         "node_modules/@typescript-eslint/parser"
@@ -874,6 +868,7 @@
         "jest-snapshot"
       ],
       "effects": [
+        "@jest/core",
         "@jest/test-sequencer",
         "jest-circus",
         "jest-jasmine2",
@@ -921,7 +916,7 @@
         "jest"
       ],
       "effects": [],
-      "range": ">=0.6.0",
+      "range": "0.6.0 - 2.0.0",
       "nodes": [
         "node_modules/jest-watch-typeahead"
       ],
@@ -1682,11 +1677,11 @@
     },
     "dependencies": {
       "prod": 36,
-      "dev": 1476,
+      "dev": 1479,
       "optional": 3,
       "peer": 6,
       "peerOptional": 0,
-      "total": 1514
+      "total": 1517
     }
   }
 }

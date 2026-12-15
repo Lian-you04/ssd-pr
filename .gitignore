@@ -41,3 +41,7 @@ security/dast/reports/
 
 # Prisma
 backend/prisma/*.db
+backend/reports/
+backend/.stryker-tmp/
+frontend/playwright-report/
+frontend/test-results/

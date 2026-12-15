@@ -77,18 +77,12 @@
         "@jest/transform",
         "glob"
       ],
-      "effects": [
-        "@jest/core"
-      ],
+      "effects": [],
       "range": "*",
       "nodes": [
         "node_modules/@jest/reporters"
       ],
-      "fixAvailable": {
-        "name": "jest",
-        "version": "25.0.0",
-        "isSemVerMajor": true
-      }
+      "fixAvailable": true
     },
     "@jest/transform": {
       "name": "@jest/transform",
@@ -111,6 +105,44 @@
       "fixAvailable": {
         "name": "jest",
         "version": "25.0.0",
+        "isSemVerMajor": true
+      }
+    },
+    "@stryker-mutator/core": {
+      "name": "@stryker-mutator/core",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "minimatch"
+      ],
+      "effects": [
+        "@stryker-mutator/jest-runner"
+      ],
+      "range": ">=6.4.2",
+      "nodes": [
+        "node_modules/@stryker-mutator/core"
+      ],
+      "fixAvailable": {
+        "name": "@stryker-mutator/core",
+        "version": "6.4.1",
+        "isSemVerMajor": true
+      }
+    },
+    "@stryker-mutator/jest-runner": {
+      "name": "@stryker-mutator/jest-runner",
+      "severity": "moderate",
+      "isDirect": true,
+      "via": [
+        "@stryker-mutator/core"
+      ],
+      "effects": [],
+      "range": ">=7.0.1",
+      "nodes": [
+        "node_modules/@stryker-mutator/jest-runner"
+      ],
+      "fixAvailable": {
+        "name": "@stryker-mutator/jest-runner",
+        "version": "7.0.0",
         "isSemVerMajor": true
       }
     },
@@ -407,6 +439,7 @@
         "jest-snapshot"
       ],
       "effects": [
+        "@jest/core",
         "jest-circus",
         "jest-runner"
       ],
@@ -483,13 +516,19 @@
         }
       ],
       "effects": [
+        "@stryker-mutator/core",
         "nodemon"
       ],
       "range": "7.0.0 - 11.0.7",
       "nodes": [
+        "node_modules/@stryker-mutator/core/node_modules/minimatch",
         "node_modules/nodemon/node_modules/minimatch"
       ],
-      "fixAvailable": true
+      "fixAvailable": {
+        "name": "@stryker-mutator/core",
+        "version": "6.4.1",
+        "isSemVerMajor": true
+      }
     },
     "nodemon": {
       "name": "nodemon",
@@ -550,18 +589,18 @@
     "vulnerabilities": {
       "info": 0,
       "low": 0,
-      "moderate": 24,
+      "moderate": 26,
       "high": 0,
       "critical": 0,
-      "total": 24
+      "total": 26
     },
     "dependencies": {
       "prod": 148,
-      "dev": 366,
+      "dev": 537,
       "optional": 1,
       "peer": 0,
       "peerOptional": 0,
-      "total": 513
+      "total": 684
     }
   }
 }
