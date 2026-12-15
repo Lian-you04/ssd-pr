@@ -3,9 +3,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
   "version": 1,
-  "serialNumber": "urn:uuid:dc3a9b46-27de-4142-9515-1f8cc2d80db5",
+  "serialNumber": "urn:uuid:be3efd3b-e0e9-441d-876b-c8f3f90803c6",
   "metadata": {
-    "timestamp": "2026-12-14T21:13:28.586Z",
+    "timestamp": "2026-12-15T18:36:26.620Z",
     "tools": {
       "components": [
         {
@@ -115,6 +115,56 @@
     }
   },
   "components": [
+    {
+      "type": "library",
+      "name": "test",
+      "group": "@playwright",
+      "version": "1.66.0",
+      "bom-ref": "secureshop-frontend@1.0.0|@playwright/test@1.66.0",
+      "author": "Microsoft Corporation",
+      "description": "A high-level API to automate web browsers",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/%40playwright/test@1.66.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/microsoft/playwright.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://playwright.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/microsoft/playwright/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/@playwright/test/-/test-1.66.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/@playwright/test"
+        }
+      ]
+    },
     {
       "type": "library",
       "name": "jest-dom",
@@ -698,6 +748,55 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/react"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "playwright",
+      "version": "1.66.0",
+      "bom-ref": "secureshop-frontend@1.0.0|playwright@1.66.0",
+      "author": "Microsoft Corporation",
+      "description": "A high-level API to automate web browsers",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/playwright@1.66.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/microsoft/playwright.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://playwright.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/microsoft/playwright/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/playwright/-/playwright-1.66.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/playwright"
         }
       ]
     },
@@ -7169,6 +7268,55 @@
               "value": "node_modules/workbox-webpack-plugin/node_modules/source-map"
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "playwright-core",
+      "version": "1.66.0",
+      "bom-ref": "secureshop-frontend@1.0.0|playwright-core@1.66.0",
+      "author": "Microsoft Corporation",
+      "description": "A high-level API to automate web browsers",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0",
+            "acknowledgement": "declared"
+          }
+        }
+      ],
+      "purl": "pkg:npm/playwright-core@1.66.0",
+      "externalReferences": [
+        {
+          "url": "git+https://github.com/microsoft/playwright.git",
+          "type": "vcs",
+          "comment": "as detected from PackageJson property \"repository.url\""
+        },
+        {
+          "url": "https://playwright.dev",
+          "type": "website",
+          "comment": "as detected from PackageJson property \"homepage\""
+        },
+        {
+          "url": "https://github.com/microsoft/playwright/issues",
+          "type": "issue-tracker",
+          "comment": "as detected from PackageJson property \"bugs.url\""
+        },
+        {
+          "url": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.0.tgz",
+          "type": "distribution",
+          "comment": "as detected from npm-ls property \"resolved\""
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:npm:package:constraint:engine:node",
+          "value": ">=20"
+        },
+        {
+          "name": "cdx:npm:package:path",
+          "value": "node_modules/playwright-core"
         }
       ]
     },
@@ -72489,6 +72637,7 @@
     {
       "ref": "secureshop-frontend@1.0.0",
       "dependsOn": [
+        "secureshop-frontend@1.0.0|@playwright/test@1.66.0",
         "secureshop-frontend@1.0.0|@testing-library/jest-dom@5.17.0",
         "secureshop-frontend@1.0.0|@testing-library/react@14.3.1",
         "secureshop-frontend@1.0.0|@testing-library/user-event@14.6.15",
@@ -72498,6 +72647,12 @@
         "secureshop-frontend@1.0.0|react-router-dom@7.18.7",
         "secureshop-frontend@1.0.0|react-scripts@5.0.1",
         "secureshop-frontend@1.0.0|react@18.3.1"
+      ]
+    },
+    {
+      "ref": "secureshop-frontend@1.0.0|@playwright/test@1.66.0",
+      "dependsOn": [
+        "secureshop-frontend@1.0.0|playwright@1.66.0"
       ]
     },
     {
@@ -72644,6 +72799,12 @@
       "ref": "secureshop-frontend@1.0.0|react@18.3.1",
       "dependsOn": [
         "secureshop-frontend@1.0.0|loose-envify@1.4.0"
+      ]
+    },
+    {
+      "ref": "secureshop-frontend@1.0.0|playwright@1.66.0",
+      "dependsOn": [
+        "secureshop-frontend@1.0.0|playwright-core@1.66.0"
       ]
     },
     {
@@ -73763,6 +73924,9 @@
     },
     {
       "ref": "secureshop-frontend@1.0.0|workbox-webpack-plugin@6.6.0|source-map@0.6.1"
+    },
+    {
+      "ref": "secureshop-frontend@1.0.0|playwright-core@1.66.0"
     },
     {
       "ref": "secureshop-frontend@1.0.0|@types/jest@30.0.0",

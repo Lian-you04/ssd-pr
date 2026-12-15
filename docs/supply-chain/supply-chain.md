@@ -15,7 +15,7 @@
 
 ## 1. Dependency Inventory
 
-Lockfiles were generated with `npm install` (Node.js 22, npm 10.9) and are now the single source of truth for CI (`npm ci`). They pin **513** backend and **1,514** frontend package entries (direct + transitive) with `integrity` (SHA-512) hashes.
+Lockfiles were generated with `npm install` (Node.js 22, npm 10.9) and are now the single source of truth for CI (`npm ci`). They pin **685** backend and **1,517** frontend package entries (direct + transitive) with `integrity` (SHA-512) hashes.
 
 ### 1.1 Backend (`backend/package.json`)
 
@@ -42,6 +42,8 @@ Lockfiles were generated with `npm install` (Node.js 22, npm 10.9) and are now t
 | `nodemon` | 3.1.14 | dev | Local auto-reload | MIT |
 | `prisma` | 5.22.0 | dev | Prisma CLI (migrate / generate) | Apache-2.0 |
 | `supertest` | 6.3.4 | dev | HTTP-level negative tests | MIT |
+| `@stryker-mutator/core` | 10.1.1 | dev | Mutation testing engine | Apache-2.0 |
+| `@stryker-mutator/jest-runner` | 10.1.1 | dev | Runs Jest tests for each mutant | Apache-2.0 |
 
 ### 1.2 Frontend (`frontend/package.json`)
 
@@ -56,6 +58,7 @@ Lockfiles were generated with `npm install` (Node.js 22, npm 10.9) and are now t
 | `@testing-library/jest-dom` | 5.17.0 | dev | DOM assertions | MIT |
 | `@testing-library/user-event` | 14.6.15 | dev | User interaction simulation | MIT |
 | `eslint-plugin-security` | 1.7.1 | dev | Security lint rules | Apache-2.0 |
+| `@playwright/test` | 1.66.0 | dev | End-to-end browser tests | Apache-2.0 |
 
 `react-scripts` only builds the static bundle and is not shipped to the browser, so it now lives in `devDependencies`. This makes `npm audit --omit=dev` an accurate view of what actually runs in production.
 
@@ -68,8 +71,8 @@ Lockfiles were generated with `npm install` (Node.js 22, npm 10.9) and are now t
 | Spec version | 1.7 | 1.7 |
 | Generator | `@cyclonedx/cyclonedx-npm` 7.0.1 | `@cyclonedx/cyclonedx-npm` 7.0.1 |
 | Root component | `secureshop-backend@1.0.0` | `secureshop-frontend@1.0.0` |
-| Direct dependencies | 21 (15 runtime + 6 dev) | 9 (4 runtime + 5 dev) |
-| Total unique components (direct + transitive) | **468** | **1,130** |
+| Direct dependencies | 23 (15 runtime + 8 dev) | 10 (4 runtime + 6 dev) |
+| Total unique components (direct + transitive) | **539** | **1,133** |
 
 Each component carries a `purl` (`pkg:npm/...`), version, declared license and the SHA-512 hash taken from the lockfile, plus the full dependency graph (`dependencies` section). The SBOMs are regenerated on every pipeline run by the `sbom` job (with `--output-reproducible --validate`) and uploaded as the `cyclonedx-sbom` artifact (90-day retention).
 
@@ -97,7 +100,7 @@ Tool: `npm audit` (GitHub Advisory Database). Full JSON output is stored in `sec
 
 | Scope | Critical | High | Moderate | Low | Total |
 |-------|----------|------|----------|-----|-------|
-| Backend – full tree | 0 | 0 | 24 | 0 | 24 |
+| Backend – full tree | 0 | 0 | 26 | 0 | 26 |
 | Backend – production only | **0** | **0** | **0** | **0** | **0** |
 | Frontend – full tree | 0 | 13 | 47 | 4 | 64 |
 | Frontend – production only | **0** | **0** | **0** | **0** | **0** |
@@ -137,7 +140,8 @@ In CI the `secret-scan` job checks out the full history (`fetch-depth: 0`), runs
 | D-03 | `react-router` / `react-router-dom` | 6.x → **7.18.7** | High: open redirect via backslash in `<Link>` / `useNavigate` (CVE-2025-68470 bypass); SSR `deserializeErrors()` constructor injection | **Upgrade** | **Exploitability:** needs attacker-controlled navigation targets or SSR hydration. **Reachability:** low today: every `navigate()` target in `frontend/src` is a hard-coded path and the SPA does not use SSR, but the package ships in the production bundle. **Business impact:** phishing redirects from the shop domain. **Compatibility:** v7 keeps the v6 API used by the app (`BrowserRouter`, `Routes`, `Route`, `Link`, `NavLink`, `Navigate`, `useNavigate`, `useParams`, `useLocation`); Jest 27 needed a `moduleNameMapper` for `react-router/dom` and a jsdom environment with `TextEncoder` (`frontend/jest-environment.js`). All 4 frontend tests pass and `npm run build` succeeds. **Available fix:** no patched 6.x line exists; 7.18.7 fixes both advisories. |
 | D-04 | `react-scripts` → `webpack-dev-server` → `sockjs` → `websocket-driver` | 0.7.x → **0.8.3** (npm `overrides`) | Critical: malformed `Sec-WebSocket-Key1` DoS and message corruption | **Upgrade (override)** | **Exploitability:** network-reachable only while the local dev server runs. **Reachability:** development only, never in the production bundle. **Business impact:** developer DoS. **Compatibility:** 0.8.x is API-compatible with `faye-websocket` 0.11; dev server and tests verified. **Available fix:** 0.8.3 via `overrides`. `nth-check` was also overridden to `^2.1.1` (ReDoS, GHSA-rp65-9cf3-cjxr). |
 | D-05 | Remaining `react-scripts` 5.0.1 toolchain (`webpack-dev-server`, `webpack-dev-middleware`, `serialize-javascript`, `postcss`, `svgo`, `workbox-build`, …) | transitive | 13 High / 47 Moderate / 4 Low (dev only) | **Accept + Defer** | **Exploitability:** requires a developer to open a malicious site while `npm start` runs (dev server) or attacker-controlled CSS/SVG/build input. **Reachability:** none in production; `npm audit --omit=dev` reports 0. **Business impact:** limited to developer workstations. **Compatibility:** `npm audit fix --force` suggests `react-scripts@0.0.0` (breaking); CRA is unmaintained. **Available fix:** only by migrating the build to Vite, deferred to after the course deadline. Mitigation: dev server bound to localhost, Chromium browser for development, CI gate on runtime dependencies. |
-| D-06 | Backend `jest` 29, `eslint` 8, `nodemon` 3 chains | transitive | 24 Moderate (`glob` GHSA-c6wh-w8c3-cv3g, `minimatch` GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) | **Accept** | **Exploitability:** needs attacker-controlled glob patterns or file paths. **Reachability:** test, lint and local reload tooling only; no CI input is attacker-controlled. **Business impact:** negligible. **Compatibility:** suggested fixes are major versions (`eslint` 10 flat config, which would break `.eslintrc.security.js`). **Available fix:** major upgrades; revisit when ESLint config is migrated. |
+| D-06 | Backend `jest` 29, `eslint` 8, `nodemon` 3 and `@stryker-mutator` 10 chains | transitive | 26 Moderate (`glob` GHSA-c6wh-w8c3-cv3g, `minimatch` GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) | **Accept** | **Exploitability:** needs attacker-controlled glob patterns or file paths. **Reachability:** test, lint and local reload tooling only; no CI input is attacker-controlled. **Business impact:** negligible. **Compatibility:** suggested fixes are major versions (`eslint` 10 flat config, which would break `.eslintrc.security.js`). **Available fix:** major upgrades; revisit when ESLint config is migrated. |
+| D-07 | `@stryker-mutator/core` → `typed-rest-client` → `qs` | 6.15.1 → **6.16.3** (scoped npm `overrides`) | `qs` Moderate: GHSA-q8mj-m7cp-5q26, GHSA-x5fp-wj9c-mxmx, GHSA-4mjr-xmp4-gh2g, GHSA-6pq8-jhm2-2vcw (DoS) | **Upgrade (override)** | **Exploitability:** needs attacker-controlled query strings. **Reachability:** only inside the Stryker dashboard reporter, which we do not use; dev only. **Business impact:** none for production. **Compatibility:** same minor line; mutation run verified (97.48%). **Available fix:** 6.16.3, already used by Express. The override is scoped to `typed-rest-client` so Express keeps its own resolution. |
 
 ## 6. CI/CD Pipeline Security
 
@@ -152,6 +156,8 @@ The pipeline is defined in `.github/workflows/ci.yml` and runs on pushes to `mai
 | `secret-scan` | – | Gitleaks 8.21.2 CLI (checksum-verified) over the full git history with `security/.gitleaks.toml` | Any secret found (`--exit-code 1`) |
 | `sca` | build-and-test | `npm audit --json` for both projects, reports uploaded as `sca-npm-audit-reports` | Any **critical** advisory in the full tree, or any **high/critical** advisory in production dependencies |
 | `sbom` | build-and-test | `npm ci --ignore-scripts`, CycloneDX 7.0.1 with `--validate`, uploaded as `cyclonedx-sbom` | SBOM generation or schema validation failure |
+| `mutation` | build-and-test | Stryker 10 (Node 22) mutates `backend/src/middleware` and `backend/src/validators`, report uploaded as `mutation-report` | Mutation score below **80%** |
+| `e2e` | build-and-test | Playwright starts the React app and runs 18 browser tests in Chromium, report uploaded as `playwright-report` | Any failing E2E test |
 
 ### 6.2 Hardening controls
 
@@ -171,7 +177,7 @@ The pipeline is defined in `.github/workflows/ci.yml` and runs on pushes to `mai
 ### 6.3 Secure deployment procedure
 
 1. Work on a feature branch and open a pull request to `main`; direct pushes to `main` should be blocked with branch protection.
-2. The pull request must pass all five jobs and receive one security-focused review (Step 8 review pairs).
+2. The pull request must pass all seven jobs and receive one security-focused review (Step 8 review pairs).
 3. After merge, the `main` pipeline re-runs and publishes fresh SBOM, SCA and secret-scan artifacts for the release.
 4. Production secrets are injected by the hosting platform from its secret store; HTTPS is enforced (SR-08).
 5. Any new dependency must keep `npm audit --omit=dev --audit-level=high` clean or get a documented decision in Section 5.
@@ -182,13 +188,13 @@ License data comes from the `licenses` field of every SBOM component.
 
 | License | Backend components | Frontend components | Type | Compatible |
 |---------|-------------------|---------------------|------|------------|
-| MIT | 384 | 962 | Permissive | Yes |
-| ISC | 34 | 44 | Permissive | Yes |
-| BSD-3-Clause | 22 | 23 | Permissive | Yes |
-| Apache-2.0 | 16 | 25 | Permissive (patent grant) | Yes |
+| MIT | 437 | 962 | Permissive | Yes |
+| ISC | 37 | 44 | Permissive | Yes |
+| BSD-3-Clause | 23 | 23 | Permissive | Yes |
+| Apache-2.0 | 29 | 28 | Permissive (patent grant) | Yes |
 | BSD-2-Clause | 8 | 26 | Permissive | Yes |
 | CC0-1.0 / `MIT OR CC0-1.0` | 1 | 42 | Public domain / permissive | Yes |
-| Unlicense, 0BSD | 0 | 3 | Public domain / permissive | Yes |
+| Unlicense, 0BSD | 1 | 3 | Public domain / permissive | Yes |
 | BlueOak-1.0.0 (`graceful-fs`) | 1 | 1 | Permissive | Yes |
 | Python-2.0 (`argparse`) | 1 | 0 | Permissive | Yes |
 | CC-BY-4.0 (`caniuse-lite`) | 1 | 1 | Attribution (data only, build time) | Yes |
