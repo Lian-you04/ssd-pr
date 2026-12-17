@@ -135,11 +135,12 @@ async function updateProduct(req, res, next) {
     }
 
     const data = {};
-    for (const field of ['name', 'description', 'price', 'stock', 'category', 'imageUrl']) {
-      if (Object.prototype.hasOwnProperty.call(req.body, field)) {
-        data[field] = req.body[field];
-      }
-    }
+    if (req.body.name !== undefined) data.name = req.body.name;
+    if (req.body.description !== undefined) data.description = req.body.description;
+    if (req.body.price !== undefined) data.price = req.body.price;
+    if (req.body.stock !== undefined) data.stock = req.body.stock;
+    if (req.body.category !== undefined) data.category = req.body.category;
+    if (req.body.imageUrl !== undefined) data.imageUrl = req.body.imageUrl;
 
     const product = await prisma.product.update({
       where: { id },
