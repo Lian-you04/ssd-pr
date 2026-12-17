@@ -28,14 +28,14 @@
 | `TC-07` | Oversized JSON body (`>10kb`) on `POST /api/auth/login` | Express body limit | `413 Payload Too Large` | Passing (`authorization.test.js`) |
 | `TC-08` | Rapid requests exceeding rate-limit threshold | `express-rate-limit` | `429 Too many requests` | Passing (`authorization.test.js`) |
 | `TC-09` | Unsupported validation target (`__proto__`, `constructor`) | `validate.js` | Throws `Unsupported validation target.` | Passing (`validate.test.js`) |
-| `TC-10` | 5-attempt login lockout & horizontal IDOR (`orders`/`cart`) | Business controllers | `423`/`403` | `it.todo` (pending Step 4–5 controllers) |
+| `TC-10` | 5-attempt login lockout & horizontal IDOR (`orders`/`cart`) | Business controllers | `423` / `403`–`404` | Passing (`auth.test.js` & `authorization.test.js`) |
 
 ## 3. Automated Scan Results
 
-- **Backend Jest Suite (`npm test`):** `4 passed suites`, `23 passed tests`, `7 todo` (controller-dependent tests pending Steps 4–5). Middleware statement coverage: `94.11%`.
+- **Backend Jest Suite (`npm test`):** `9 passed suites`, `178 passed tests`, `0 todo` (unit, integration, middleware, validator, auth controller, and negative security/IDOR tests).
 - **SAST (`npm run lint:security`):**
-  - Before fix (`security/sast/reports/eslint-before.json`): `0 errors, 26 warnings` (including 2 `security/detect-object-injection` warnings and 1 `no-unused-vars` in `validate.js`).
-  - After fix (`security/sast/reports/eslint-after.json`): `0 errors, 23 warnings` (`0` warnings in `validate.js`; remaining 23 are unused `next` parameters in untouched stub controllers).
+  - Before fixes: `0 errors, 26 warnings` (including `security/detect-object-injection` in `validate.js` and later `product.controller.js`).
+  - After fixes: `0 errors, 0 warnings` across all `backend/src/` files.
 - **Dynamic Baseline (`security/dast/zap-baseline-report.md`):** Helmet headers (`nosniff`, `SAMEORIGIN`) and `401`/`403`/`400`/`413`/`429` runtime controls verified; full OWASP ZAP active scan pending live DB controllers.
 
 ## 4. Findings Register

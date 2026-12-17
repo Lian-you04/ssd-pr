@@ -182,8 +182,83 @@ describe('Security — Authorization, Validation & Middleware Tests', () => {
     });
   });
 
-  describe('Horizontal Privilege Escalation (Pending Step 5 Controllers)', () => {
-    it.todo('should prevent user A from viewing user B order via GET /api/orders/:id');
-    it.todo('should prevent user A from modifying user B cart via PUT /api/cart/items/:itemId');
+  describe('Horizontal Privilege Escalation (IDOR)', () => {
+    function loadIsolatedApp(mockPrisma) {
+      let isolatedApp;
+      jest.isolateModules(() => {
+        jest.doMock('../../src/config/database', () => mockPrisma);
+        isolatedApp = require('../../src/app');
+      });
+      return isolatedApp;
+    }
+
+    it('should prevent user A from viewing user B order via GET /api/orders/:id', async () => {
+      const userAToken = makeToken({
+        id: '11111111-1111-4111-8111-111111111111',
+        email: 'usera@secureshop.local',
+        role: 'customer',
+      });
+      const orderId = '33333333-3333-4333-8333-333333333333';
+      const mockPrisma = {
+        order: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: orderId,
+            userId: '22222222-2222-4222-8222-222222222222',
+            items: [],
+          }),
+        },
+        auditLog: {
+          create: jest.fn().mockResolvedValue({}),
+        },
+      };
+
+      const isolatedApp = loadIsolatedApp(mockPrisma);
+      const res = await request(isolatedApp)
+        .get(`/api/orders/${orderId}`)
+        .set('Cookie', [`accessToken=${userAToken}`]);
+
+      expect([403, 404]).toContain(res.statusCode);
+      expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ event: 'IDOR_ATTEMPT' }),
+        })
+      );
+    });
+
+    it('should prevent user A from modifying user B cart via PUT /api/cart/items/:itemId', async () => {
+      const userAToken = makeToken({
+        id: '11111111-1111-4111-8111-111111111111',
+        email: 'usera@secureshop.local',
+        role: 'customer',
+      });
+      const itemId = '44444444-4444-4444-8444-444444444444';
+      const mockPrisma = {
+        cartItem: {
+          findUnique: jest.fn().mockResolvedValue({
+            id: itemId,
+            cart: { userId: '22222222-2222-4222-8222-222222222222' },
+            product: { isActive: true, stock: 10 },
+          }),
+          update: jest.fn(),
+        },
+        auditLog: {
+          create: jest.fn().mockResolvedValue({}),
+        },
+      };
+
+      const isolatedApp = loadIsolatedApp(mockPrisma);
+      const res = await request(isolatedApp)
+        .put(`/api/cart/items/${itemId}`)
+        .set('Cookie', [`accessToken=${userAToken}`])
+        .send({ quantity: 2 });
+
+      expect([403, 404]).toContain(res.statusCode);
+      expect(mockPrisma.cartItem.update).not.toHaveBeenCalled();
+      expect(mockPrisma.auditLog.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ event: 'IDOR_ATTEMPT' }),
+        })
+      );
+    });
   });
 });

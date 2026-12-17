@@ -134,10 +134,165 @@ describe('Auth Middleware & Validators', () => {
   });
 });
 
-describe('Auth Controller (Pending Step 4 Implementation)', () => {
-  it.todo('POST /api/auth/register should hash password with bcrypt and omit passwordHash');
-  it.todo('POST /api/auth/register should reject duplicate email with 409');
-  it.todo('POST /api/auth/login should set HttpOnly and SameSite=Strict cookies on success');
-  it.todo('POST /api/auth/login should lock account after 5 failed attempts');
-  it.todo('POST /api/auth/logout should clear auth cookies');
+describe('Auth Controller', () => {
+  const bcrypt = require('bcrypt');
+  const request = require('supertest');
+
+  function loadIsolatedApp(mockPrisma) {
+    let isolatedApp;
+    jest.isolateModules(() => {
+      jest.doMock('../../src/config/database', () => mockPrisma);
+      isolatedApp = require('../../src/app');
+    });
+    return isolatedApp;
+  }
+
+  it('POST /api/auth/register should hash password with bcrypt and omit passwordHash', async () => {
+    const mockPrisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(async ({ data }) => ({
+          id: 'user-new-1',
+          name: data.name,
+          email: data.email,
+          role: 'customer',
+          createdAt: new Date().toISOString(),
+        })),
+      },
+      auditLog: {
+        create: jest.fn().mockResolvedValue({}),
+      },
+    };
+
+    const app = loadIsolatedApp(mockPrisma);
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Yusuf',
+      email: 'yusuf@example.com',
+      password: 'StrongPassword1!',
+    });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.body.user).toBeDefined();
+    expect(res.body.user.passwordHash).toBeUndefined();
+    const storedHash = mockPrisma.user.create.mock.calls[0][0].data.passwordHash;
+    expect(storedHash).toMatch(/^\$2[aby]\$/);
+    expect(await bcrypt.compare('StrongPassword1!', storedHash)).toBe(true);
+  });
+
+  it('POST /api/auth/register should reject duplicate email with 409', async () => {
+    const mockPrisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({ id: 'existing-user' }),
+        create: jest.fn(),
+      },
+      auditLog: {
+        create: jest.fn(),
+      },
+    };
+
+    const app = loadIsolatedApp(mockPrisma);
+    const res = await request(app).post('/api/auth/register').send({
+      name: 'Yusuf',
+      email: 'yusuf@example.com',
+      password: 'StrongPassword1!',
+    });
+
+    expect(res.statusCode).toBe(409);
+    expect(mockPrisma.user.create).not.toHaveBeenCalled();
+  });
+
+  it('POST /api/auth/login should set HttpOnly and SameSite=Strict cookies on success', async () => {
+    const passwordHash = await bcrypt.hash('StrongPassword1!', 4);
+    const mockPrisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'user-1',
+          name: 'Yusuf',
+          email: 'yusuf@example.com',
+          passwordHash,
+          role: 'customer',
+          failedAttempts: 0,
+          lockedUntil: null,
+        }),
+        update: jest.fn().mockResolvedValue({}),
+      },
+      auditLog: {
+        create: jest.fn().mockResolvedValue({}),
+      },
+    };
+
+    const app = loadIsolatedApp(mockPrisma);
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'yusuf@example.com',
+      password: 'StrongPassword1!',
+    });
+
+    expect(res.statusCode).toBe(200);
+    const cookies = res.headers['set-cookie'] || [];
+    const accessCookie = cookies.find((c) => c.startsWith('accessToken='));
+    expect(accessCookie).toBeDefined();
+    expect(accessCookie).toMatch(/HttpOnly/i);
+    expect(accessCookie).toMatch(/SameSite=Strict/i);
+  });
+
+  it('POST /api/auth/login should lock account after 5 failed attempts', async () => {
+    const passwordHash = await bcrypt.hash('StrongPassword1!', 4);
+    const mockPrisma = {
+      user: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'user-1',
+          name: 'Yusuf',
+          email: 'yusuf@example.com',
+          passwordHash,
+          role: 'customer',
+          failedAttempts: 4,
+          lockedUntil: null,
+        }),
+        update: jest.fn().mockResolvedValue({}),
+      },
+      auditLog: {
+        create: jest.fn().mockResolvedValue({}),
+      },
+    };
+
+    const app = loadIsolatedApp(mockPrisma);
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'yusuf@example.com',
+      password: 'WrongPassword1!',
+    });
+
+    expect(res.statusCode).toBe(423);
+    expect(mockPrisma.user.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'user-1' },
+        data: expect.objectContaining({
+          failedAttempts: 5,
+          lockedUntil: expect.any(Date),
+        }),
+      })
+    );
+  });
+
+  it('POST /api/auth/logout should clear auth cookies', async () => {
+    const token = jwt.sign(
+      { id: 'user-1', email: 'yusuf@example.com', role: 'customer' },
+      process.env.JWT_SECRET,
+      { expiresIn: '15m' }
+    );
+    const mockPrisma = {
+      auditLog: {
+        create: jest.fn().mockResolvedValue({}),
+      },
+    };
+
+    const app = loadIsolatedApp(mockPrisma);
+    const res = await request(app)
+      .post('/api/auth/logout')
+      .set('Cookie', [`accessToken=${token}`]);
+
+    expect(res.statusCode).toBe(200);
+    const cookies = res.headers['set-cookie'] || [];
+    expect(cookies.some((c) => c.startsWith('accessToken=;'))).toBe(true);
+    expect(cookies.some((c) => c.startsWith('refreshToken=;'))).toBe(true);
+  });
 });
