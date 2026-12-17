@@ -147,7 +147,7 @@ async function updateItem(req, res, next) {
         ip: req.ip,
       });
 
-      return res.status(403).json({ error: 'Access denied.' });
+      return res.status(404).json({ error: 'Cart item not found.' });
     }
 
     if (!item.product.isActive || item.product.stock < quantity) {
@@ -198,7 +198,7 @@ async function removeItem(req, res, next) {
         ip: req.ip,
       });
 
-      return res.status(403).json({ error: 'Access denied.' });
+      return res.status(404).json({ error: 'Cart item not found.' });
     }
 
     await prisma.cartItem.delete({

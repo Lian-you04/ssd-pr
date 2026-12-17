@@ -164,7 +164,7 @@ async function getOrderById(req, res, next) {
         ip: req.ip,
       });
 
-      return res.status(403).json({ error: 'Access denied.' });
+      return res.status(404).json({ error: 'Order not found.' });
     }
 
     return res.status(200).json({ order });
