@@ -1,6 +1,6 @@
 # Mutation Testing & End-to-End Testing
 
-> **Owner:** Dahir (Member 4) | **Evidence date:** 2026-12-15
+> **Owner:** Dahir (Member 4) | **Evidence date:** 2026-12-15, updated 2026-12-17
 
 This document adds two test layers to the existing unit, integration and negative security tests in `docs/testing/security-testing.md`:
 
@@ -13,14 +13,14 @@ Both run automatically in CI (`.github/workflows/ci.yml`, jobs `mutation` and `e
 
 | Layer | Tool | Location | Tests | Runs in CI job |
 |-------|------|----------|-------|----------------|
-| Unit | Jest | `backend/tests/unit/` | 90 (+5 todo) | `build-and-test` |
+| Unit | Jest | `backend/tests/unit/` | 160 (+5 todo) | `build-and-test` |
 | Integration | Jest + Supertest | `backend/tests/integration/` | 1 | `build-and-test` |
 | Negative security | Jest + Supertest | `backend/tests/security/` | 10 (+2 todo) | `build-and-test` |
 | Frontend component | React Testing Library | `frontend/src/App.test.js` | 4 | `build-and-test` |
-| Mutation | Stryker 10 | `backend/stryker.config.json` | 163 mutants | `mutation` |
+| Mutation | Stryker 10 | `backend/stryker.config.json` | 188 mutants | `mutation` |
 | End-to-end | Playwright | `frontend/e2e/` | 18 | `e2e` |
 
-Backend total: **101 passing tests** (7 more marked as `todo` until the controllers are finished).
+Backend total: **171 passing tests** (7 more marked as `todo`).
 
 ## 2. Mutation Testing
 
@@ -54,9 +54,14 @@ The **mutation score** is the percentage of killed mutants. Code coverage only s
 | `middleware/validate.js` | 80.65% | **90.32%** |
 | `validators/auth.validator.js` | 52.00% | **96.00%** |
 | `validators/product.validator.js` | 11.11% | **100%** |
-| **All files** | **43.40%** | **97.48%** |
+| `validators/admin.validator.js` | not present yet | **100%** |
+| `validators/cart.validator.js` | not present yet | **100%** |
+| `validators/order.validator.js` | not present yet | **100%** |
+| **All files** | **43.40%** | **97.83%** |
 
-Mutants after the improvement: 152 killed, 3 timeout, 2 survived, 2 without coverage, 4 runtime errors (invalid code, not counted).
+Mutants after the improvement: 177 killed, 3 timeout, 2 survived, 2 without coverage, 4 runtime errors (invalid code, not counted).
+
+**Update 2026-12-17:** after Seyfi's PR #6 added the `admin`, `cart` and `order` validators without tests, the score dropped to **84.24%** (still above the 80% gate). The new test file `backend/tests/unit/business.validators.test.js` brought every validator back to 100% and the total score to **97.83%**.
 
 ### 2.4 What the first run found
 
@@ -75,8 +80,9 @@ The first run showed real gaps in the test suite:
 | `backend/tests/unit/auth.middleware.test.js` | Missing `cookies` object, exact security log events and fields, `authorize()` without a user, several allowed roles |
 | `backend/tests/unit/validate.targets.test.js` | Unsupported target throws, `params` and `query` replaced without touching other targets, unknown fields stripped, all error messages returned |
 | `backend/tests/unit/validators.test.js` | Boundary values (min/max) for every field, trimming, lowercase email, price rounding, each password rule on its own, UUID-only product ids including SQL injection strings |
+| `backend/tests/unit/business.validators.test.js` | Allowed roles and order statuses only, cart quantity limits 1 to 99, UUID-only ids for cart items, orders and admin routes, shipping address length after trimming, and rejection of client-supplied fields such as `price`, `total`, `userId` and `isAdmin` |
 
-The existing tests from Yusuf were not changed.
+The existing tests from Yusuf and Seyfi's source code were not changed.
 
 ### 2.6 Surviving mutants (equivalent mutants)
 
