@@ -25,4 +25,9 @@ const productIdSchema = Joi.object({
   id: Joi.string().uuid().required(),
 });
 
-module.exports = { createProductSchema, updateProductSchema, productIdSchema };
+const createReviewSchema = Joi.object({
+  rating: Joi.number().integer().min(1).max(5).required(),
+  comment: Joi.string().trim().min(3).max(500).required(),
+});
+
+module.exports = { createProductSchema, updateProductSchema, productIdSchema, createReviewSchema };

@@ -173,8 +173,81 @@ async function getOrderById(req, res, next) {
   }
 }
 
+async function cancelOrder(req, res, next) {
+  try {
+    const { id } = req.params;
+
+    const existing = await prisma.order.findUnique({
+      where: { id },
+      include: { items: true },
+    });
+
+    if (!existing) {
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+
+    if (existing.userId !== req.user.id) {
+      await prisma.auditLog.create({
+        data: {
+          userId: req.user.id,
+          event: 'IDOR_ATTEMPT',
+          details: `Unauthorized cancel attempt on order ${existing.id} owned by ${existing.userId}`,
+          ipAddress: req.ip,
+        },
+      });
+
+      logSecurityEvent('IDOR_ATTEMPT', {
+        userId: req.user.id,
+        ownerId: existing.userId,
+        orderId: existing.id,
+        ip: req.ip,
+      });
+
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+
+    if (existing.status !== 'pending') {
+      return res.status(400).json({ error: 'Only pending orders can be cancelled.' });
+    }
+
+    const order = await prisma.$transaction(async (tx) => {
+      for (const item of existing.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stock: { increment: item.quantity } },
+        });
+      }
+
+      return tx.order.update({
+        where: { id },
+        data: { status: 'cancelled' },
+      });
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user.id,
+        event: 'ORDER_CANCELLED',
+        details: `Cancelled order ${order.id}`,
+        ipAddress: req.ip,
+      },
+    });
+
+    logSecurityEvent('ORDER_CANCELLED', {
+      userId: req.user.id,
+      orderId: order.id,
+      ip: req.ip,
+    });
+
+    return res.status(200).json({ order });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   createOrder,
   getUserOrders,
   getOrderById,
+  cancelOrder,
 };

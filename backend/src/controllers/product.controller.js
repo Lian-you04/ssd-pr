@@ -207,10 +207,67 @@ async function deleteProduct(req, res, next) {
   }
 }
 
+async function createReview(req, res, next) {
+  try {
+    const { id: productId } = req.params;
+    const { rating, comment } = req.body;
+
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true, isActive: true },
+    });
+
+    if (!product || !product.isActive) {
+      return res.status(404).json({ error: 'Product not found.' });
+    }
+
+    const review = await prisma.review.upsert({
+      where: {
+        userId_productId: {
+          userId: req.user.id,
+          productId,
+        },
+      },
+      update: {
+        rating,
+        comment,
+      },
+      create: {
+        userId: req.user.id,
+        productId,
+        rating,
+        comment,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user.id,
+        event: 'REVIEW_CREATED',
+        details: `Submitted review for product ${productId}`,
+        ipAddress: req.ip,
+      },
+    });
+
+    return res.status(201).json({ review });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getAllProducts,
   getProductById,
   createProduct,
   updateProduct,
   deleteProduct,
+  createReview,
 };

@@ -20,4 +20,7 @@ router.get('/', orderController.getUserOrders);
 // GET /api/orders/:id — get order details
 router.get('/:id', validate(orderIdParamSchema, 'params'), orderController.getOrderById);
 
+// PUT /api/orders/:id/cancel — cancel pending order
+router.put('/:id/cancel', validate(orderIdParamSchema, 'params'), orderController.cancelOrder);
+
 module.exports = router;

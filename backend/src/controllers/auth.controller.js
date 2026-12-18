@@ -317,10 +317,137 @@ async function getProfile(req, res, next) {
   }
 }
 
+async function updateProfile(req, res, next) {
+  try {
+    const { name } = req.body;
+
+    const user = await prisma.user.update({
+      where: { id: req.user.id },
+      data: { name },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+      },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user.id,
+        event: 'PROFILE_UPDATED',
+        details: `Updated profile for ${user.email}`,
+        ipAddress: req.ip,
+      },
+    });
+
+    logSecurityEvent('PROFILE_UPDATED', {
+      userId: req.user.id,
+      ip: req.ip,
+    });
+
+    return res.status(200).json({ user });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function updatePassword(req, res, next) {
+  try {
+    const { currentPassword, newPassword } = req.body;
+
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: { id: true, passwordHash: true },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!isMatch) {
+      await prisma.auditLog.create({
+        data: {
+          userId: req.user.id,
+          event: 'PASSWORD_CHANGE_FAILED',
+          details: 'Incorrect current password provided',
+          ipAddress: req.ip,
+        },
+      });
+
+      return res.status(401).json({ error: 'Current password is incorrect.' });
+    }
+
+    const rounds = Number.parseInt(process.env.BCRYPT_SALT_ROUNDS || '12', 10);
+    const passwordHash = await bcrypt.hash(newPassword, Number.isNaN(rounds) ? 12 : rounds);
+
+    await prisma.user.update({
+      where: { id: req.user.id },
+      data: { passwordHash },
+    });
+
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user.id,
+        event: 'PASSWORD_CHANGED',
+        details: 'User password updated successfully',
+        ipAddress: req.ip,
+      },
+    });
+
+    logSecurityEvent('PASSWORD_CHANGED', {
+      userId: req.user.id,
+      ip: req.ip,
+    });
+
+    return res.status(200).json({ message: 'Password updated successfully.' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function deleteAccount(req, res, next) {
+  try {
+    const userId = req.user.id;
+
+    await prisma.$transaction(async (tx) => {
+      await tx.review.deleteMany({ where: { userId } });
+      await tx.cart.deleteMany({ where: { userId } });
+      await tx.order.deleteMany({ where: { userId } });
+      await tx.user.delete({ where: { id: userId } });
+      await tx.auditLog.create({
+        data: {
+          userId,
+          event: 'ACCOUNT_DELETED',
+          details: 'User deleted their own account',
+          ipAddress: req.ip,
+        },
+      });
+    });
+
+    logSecurityEvent('ACCOUNT_DELETED', {
+      userId,
+      ip: req.ip,
+    });
+
+    res.clearCookie('accessToken', getCookieOptions(0));
+    res.clearCookie('refreshToken', getCookieOptions(0));
+
+    return res.status(200).json({ message: 'Account deleted successfully.' });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   register,
   login,
   logout,
   refreshToken,
   getProfile,
+  updateProfile,
+  updatePassword,
+  deleteAccount,
 };

@@ -21,4 +21,21 @@ const loginSchema = Joi.object({
   password: Joi.string().required(),
 });
 
-module.exports = { registerSchema, loginSchema };
+const updateProfileSchema = Joi.object({
+  name: Joi.string().trim().min(2).max(100).required(),
+  defaultAddress: Joi.string().trim().max(500).allow('').optional(),
+});
+
+const updatePasswordSchema = Joi.object({
+  currentPassword: Joi.string().required(),
+  newPassword: Joi.string()
+    .min(8)
+    .max(128)
+    .pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/)
+    .required()
+    .messages({
+      'string.pattern.base': 'Password must include uppercase, lowercase, number, and special character.',
+    }),
+});
+
+module.exports = { registerSchema, loginSchema, updateProfileSchema, updatePasswordSchema };
