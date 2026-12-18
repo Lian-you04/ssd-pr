@@ -492,6 +492,28 @@ a:hover {
   gap: 20px;
 }
 
+.marquee-viewport {
+  overflow-x: auto;
+  scrollbar-width: none;
+  width: 100%;
+  padding: 4px 0 8px;
+}
+
+.marquee-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+.marquee-track .product-card {
+  flex: 0 0 270px;
+  width: 270px;
+  margin-right: 20px;
+}
+
 .product-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);

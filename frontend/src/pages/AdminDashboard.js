@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   fetchAdminStats,
   fetchProducts,
@@ -41,6 +41,27 @@ function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [customCategories, setCustomCategories] = useState([]);
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
+
+  const categories = useMemo(() => {
+    const existing = products.map((item) => (item.category || '').trim()).filter(Boolean);
+    return Array.from(new Set([...existing, ...customCategories])).sort((a, b) => a.localeCompare(b));
+  }, [products, customCategories]);
+
+  const handleAddCategory = () => {
+    const clean = newCategoryName.trim();
+    if (!clean || clean.length > 100) {
+      setError('Category name must be between 1 and 100 characters.');
+      return;
+    }
+    setError('');
+    setCustomCategories((prev) => (prev.includes(clean) ? prev : [...prev, clean]));
+    setForm((prev) => ({ ...prev, category: clean }));
+    setNewCategoryName('');
+    setIsCreatingCategory(false);
+  };
 
   const loadDashboardData = useCallback(async () => {
     setLoading(true);
@@ -126,6 +147,8 @@ function AdminDashboard() {
       }
       setEditingId(null);
       setForm(EMPTY_FORM);
+      setIsCreatingCategory(false);
+      setNewCategoryName('');
       await loadDashboardData();
     } catch (err) {
       setError(extractErrorMessage(err, 'Could not save product.'));
@@ -134,6 +157,8 @@ function AdminDashboard() {
 
   const startEditing = (product) => {
     setEditingId(product.id);
+    setIsCreatingCategory(false);
+    setNewCategoryName('');
     setForm({
       name: product.name || '',
       description: product.description || '',
@@ -256,14 +281,59 @@ function AdminDashboard() {
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label htmlFor="prod-category">Category</label>
-                  <input
+                  <select
                     id="prod-category"
-                    type="text"
-                    className="input"
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="select"
+                    value={isCreatingCategory ? '__new__' : form.category}
+                    onChange={(e) => {
+                      if (e.target.value === '__new__') {
+                        setIsCreatingCategory(true);
+                        setNewCategoryName('');
+                      } else {
+                        setIsCreatingCategory(false);
+                        setForm({ ...form, category: e.target.value });
+                      }
+                    }}
                     required
-                  />
+                  >
+                    <option value="">Select category...</option>
+                    {categories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                    <option value="__new__">+ Create new category...</option>
+                  </select>
+                  {isCreatingCategory && (
+                    <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
+                      <input
+                        type="text"
+                        className="input"
+                        placeholder="New category name"
+                        value={newCategoryName}
+                        onChange={(e) => setNewCategoryName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault();
+                            handleAddCategory();
+                          }
+                        }}
+                      />
+                      <button type="button" className="btn btn-primary btn-sm" onClick={handleAddCategory}>
+                        Add
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          setIsCreatingCategory(false);
+                          setNewCategoryName('');
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                 </div>
                 <div className="form-group" style={{ marginBottom: 0 }}>
                   <label htmlFor="prod-price">Price ($)</label>
